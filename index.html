@@ -47,6 +47,7 @@ footer{color:var(--dim);font-size:12px;text-align:center;padding:0 20px 30px;max
     <button class="chip on" data-f="all">الكل (22)</button>
     <button class="chip" data-f="tiktok">تيك توك (8)</button>
     <button class="chip" data-f="facebook">فيسبوك (14)</button>
+    <button class="chip" data-f="archive">الأرشيف</button>
   </div>
   <input class="search" id="q" placeholder="دوّر على براند أو كلمة…">
 </header>
@@ -62,9 +63,11 @@ const grid = document.getElementById('grid');
 let filter='all', q='';
 function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 const RAW_BASE = "https://raw.githubusercontent.com/ahmed-alaa-eg/ads-radar/main/";
+const BASE = "";
 const ON_PAGES = /\.github\.io$/.test(location.hostname) && !/^htmlpreview\./.test(location.hostname);
 function dlHref(a){ return ON_PAGES ? a.video : RAW_BASE + a.video; }
 function render(){
+  if(filter==='archive'){ renderArchive(); return; }
   const list = ADS.filter(a => (filter==='all'||a.src===filter) && (!q || (a.brand+' '+a.body+' '+a.tags.join(' ')).toLowerCase().includes(q)));
   grid.innerHTML = list.length ? list.map((a,i)=>`
     <article class="card">
@@ -84,6 +87,47 @@ function render(){
       </div>
     </article>`).join('') : '<div class="empty">مفيش نتائج للبحث ده</div>';
 }
+
+async function renderArchive(){
+  grid.innerHTML = '<div class="empty">بنجهّز الأرشيف…</div>';
+  try{
+    const r = await fetch((ON_PAGES?"":RAW_BASE) + 'archive_index.json?t=' + Date.now());
+    const idx = await r.json();
+    const days = (idx.days||[]).slice().reverse();
+    if(!days.length){ grid.innerHTML = '<div class="empty">الأرشيف لسه فاضي</div>'; return; }
+    grid.innerHTML = days.map(d=>`
+      <article class="card" style="grid-column:1/-1">
+        <div class="info">
+          <h2 class="brand">${esc(d.label||d.date)}</h2>
+          <div class="stats">${d.count} إعلان</div>
+          <div class="actions"><a class="btn src" href="#" data-day="${esc(d.file)}">اعرض إعلانات اليوم ده</a></div>
+        </div>
+      </article>`).join('') + '<div id="archBody" style="grid-column:1/-1"></div>';
+    grid.querySelectorAll('[data-day]').forEach(el=>el.addEventListener('click', async ev=>{
+      ev.preventDefault();
+      const body=document.getElementById('archBody');
+      body.innerHTML='<div class="empty">بتحميل…</div>';
+      try{
+        const rr = await fetch((ON_PAGES?"":RAW_BASE) + el.dataset.day + '?t=' + Date.now());
+        const items = await rr.json();
+        body.innerHTML = '<div class="empty">'+items.length+' إعلان محفوظ (الفيديو متاح في يومه)</div>' + items.map(a=>`
+          <article class="card">
+            <div class="vwrap"><img src="${esc((ON_PAGES?"":RAW_BASE)+a.poster)}" alt="" style="width:100%;height:100%;object-fit:cover"></div>
+            <div class="info">
+              <h2 class="brand">${esc(a.brand)}</h2>
+              <div class="stats">${esc(a.stats)}</div>
+              <div class="tags">${a.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+              <p class="body">${esc(a.body)}</p>
+              <div class="actions"><a class="btn src" href="${esc(a.url)}" target="_blank" rel="noopener">الإعلان الأصلي ↗</a></div>
+            </div>
+          </article>`).join('');
+      }catch(e){ body.innerHTML='<div class="empty">مش قادر أجيب أرشيف اليوم ده</div>'; }
+    }));
+  }catch(e){
+    grid.innerHTML = '<div class="empty">الأرشيف لسه فاضي</div>';
+  }
+}
+
 document.getElementById('chips').addEventListener('click', e=>{
   const b=e.target.closest('.chip'); if(!b) return;
   filter=b.dataset.f; document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b)); render();
