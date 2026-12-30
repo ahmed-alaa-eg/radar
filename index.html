@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>رادار الإعلانات — فيسبوك وتيك توك في مصر</title>
 <meta name="theme-color" content="#0b0d12">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="رادار">
 <style>
 :root{--bg:#0b0d12;--card:#151922;--card2:#1c2230;--txt:#eef1f6;--dim:#9aa3b2;--accent:#ff2d55;--tt:#25f4ee;--fb:#1877f2;--line:#242b38}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -134,6 +139,7 @@ document.getElementById('chips').addEventListener('click', e=>{
 });
 document.getElementById('q').addEventListener('input', e=>{ q=e.target.value.trim().toLowerCase(); render(); });
 render();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
 </script>
 </body>
 </html>
