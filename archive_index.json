@@ -11,6 +11,12 @@
    "label": "٣١ ديسمبر ٢٠٢٦",
    "count": 18,
    "file": "archive_2026-12-31.json"
+  },
+  {
+   "date": "2027-01-01",
+   "label": "١ يناير ٢٠٢٧",
+   "count": 16,
+   "file": "archive_2027-01-01.json"
   }
  ]
 }
