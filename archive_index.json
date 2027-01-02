@@ -17,6 +17,12 @@
    "label": "١ يناير ٢٠٢٧",
    "count": 16,
    "file": "archive_2027-01-01.json"
+  },
+  {
+   "date": "2027-01-02",
+   "label": "٢ يناير ٢٠٢٧",
+   "count": 22,
+   "file": "archive_2027-01-02.json"
   }
  ]
 }
